@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第一性原理 — Mental Model #01</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>* { box-sizing: border-box; margin: 0; padding: 0; } body { background: #0a0e1a; }</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+
+const colors = {
+  bg: "#0a0e1a", card: "#111827", cardBorder: "#1e2d45",
+  accent1: "#3b82f6", accent2: "#06b6d4", accent3: "#8b5cf6",
+  gold: "#f59e0b", green: "#10b981", red: "#ef4444",
+  text: "#e2e8f0", textMuted: "#94a3b8", textDim: "#64748b",
+};
+
+const tabs = ["概念解析", "经典案例", "使用建议", "对比图解"];
+
+const cases = [
+  { icon: "🚀", company: "SpaceX", person: "埃隆·马斯克", problem: "火箭造价极高，航天成本无法降低", oldThink: "火箭历来就很贵，只有国家才负担得起", firstPrinciple: "火箭由什么材料组成？这些原材料市场价是多少？", discovery: "发现原材料成本仅占火箭售价的 2%", result: "自主研发制造，成本降低约 90%，实现火箭回收复用", color: "#3b82f6", savings: "90%", savingsLabel: "成本降低" },
+  { icon: "⚡", company: "特斯拉", person: "埃隆·马斯克", problem: "电动车电池成本过高，无法普及", oldThink: "电池每度电要 600 美元，电动车注定贵", firstPrinciple: "电池由哪些化学元素组成？各元素商品交易价多少？", discovery: "原材料成本仅约 80 美元/度，行业溢价极高", result: "自建超级工厂，重新设计电池供应链，成本大幅下降", color: "#10b981", savings: "7×", savingsLabel: "成本差距" },
+  { icon: "🛵", company: "Ola / Uber", person: "出行创业者", problem: "出租车行业效率低、价格贵", oldThink: "出租车就该有调度中心、固定车辆、固定司机", firstPrinciple: "出行的本质是什么？就是人从 A 点到 B 点。谁有车？谁有时间？", discovery: "城市里大量私家车闲置，司机有空余时间", result: "共享出行模式诞生，颠覆全球出租车行业", color: "#8b5cf6", savings: "颠覆", savingsLabel: "行业格局" },
+  { icon: "🍔", company: "麦当劳", person: "雷·克洛克", problem: "餐厅出餐慢、成本高、品质不稳定", oldThink: "餐厅就该有全能厨师，做各种菜", firstPrinciple: "汉堡的本质是什么？每道工序最少需要多少步骤？", discovery: "把汉堡制作流程拆解为标准化工序，专人专岗", result: "流水线快餐模式，出餐速度提升 10 倍，品质高度一致", color: "#f59e0b", savings: "10×", savingsLabel: "效率提升" },
+];
+
+const steps = [
+  { num: "01", title: "识别并挑战假设", desc: "列出你对这个问题所有'理所当然'的假设，逐一质疑：这是事实，还是约定俗成的惯例？", icon: "🔍", example: "假设：'火箭就是贵的' → 质疑：为什么贵？哪些部分贵？", color: "#3b82f6" },
+  { num: "02", title: "拆解到基本事实", desc: "不断追问'为什么'，直到找到无法再被分解的基本事实——可以被测量、验证的真理。", icon: "⚗️", example: "继续拆解：火箭=钢铁+铝+钛+铜+碳纤维 → 查市场原材料价格", color: "#06b6d4" },
+  { num: "03", title: "从零重新构建", desc: "基于这些基本事实，忽略既有解决方案的限制，重新推导出全新的答案。", icon: "🔨", example: "既然原材料只占 2%，为什么不自己造？→ SpaceX 诞生", color: "#8b5cf6" },
+  { num: "04", title: "验证与迭代", desc: "用最小成本测试你从第一性原理推导出的解决方案，根据反馈持续优化。", icon: "🔄", example: "制造第一枚火箭 → 测试 → 失败 → 分析 → 改进 → 成功", color: "#10b981" },
+];
+
+const tips = [
+  { icon: "🎯", title: "何时使用", items: ["面对高成本、低效率的老问题","想要颠覆性创新，而非渐进改进","行业惯例被所有人奉为真理时","重大决策，后果影响深远"], color: "#3b82f6" },
+  { icon: "⚠️", title: "何时不用", items: ["日常小决策（成本太高）","时间极度紧迫的情况","领域知识严重不足时","已有成熟解法且风险低时"], color: "#ef4444" },
+  { icon: "🛠️", title: "实用工具", items: ["五个为什么（5 Whys）追问法","苏格拉底式提问：'你怎么知道？'","费米估算：用数据验证假设","奥卡姆剃刀：保留最简解释"], color: "#8b5cf6" },
+  { icon: "✨", title: "注意事项", items: ["耗时耗力，选择值得的问题","需要领域基础知识作为支撑","结论可能与直觉相悖，要坚持","先独立推导，再参考他人方案"], color: "#f59e0b" },
+];
+
+const comparisons = [
+  { aspect: "出发点", analogy: "别人怎么做，我就怎么做", first: "这个问题的本质是什么？" },
+  { aspect: "对假设的态度", analogy: "接受行业惯例，不质疑", first: "一切假设都值得质疑" },
+  { aspect: "创新程度", analogy: "渐进式改进（10% 提升）", first: "颠覆式创新（10 倍提升）" },
+  { aspect: "思考速度", analogy: "快速，借鉴现成答案", first: "较慢，需要深度推导" },
+  { aspect: "适用场景", analogy: "大多数日常决策", first: "重大问题、创新突破" },
+  { aspect: "典型结果", analogy: "更好的马车", first: "汽车" },
+];
+
+function App() {
+  const [activeTab, setActiveTab] = useState(0);
+  const [activeCase, setActiveCase] = useState(0);
+  const [expandedStep, setExpandedStep] = useState(null);
+
+  return (
+    <div style={{ background: colors.bg, minHeight: "100vh", fontFamily: "'Georgia', serif", color: colors.text }}>
+      <div style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%)", padding: "48px 24px 36px", textAlign: "center", position: "relative", overflow: "hidden", borderBottom: `1px solid ${colors.cardBorder}` }}>
+        {[...Array(3)].map((_, i) => (
+          <div key={i} style={{ position: "absolute", borderRadius: "50%", border: `1px solid rgba(59,130,246,${0.1 - i * 0.03})`, width: `${300 + i * 150}px`, height: `${300 + i * 150}px`, top: "50%", left: "50%", transform: "translate(-50%, -50%)", pointerEvents: "none" }} />
+        ))}
+        <div style={{ display: "inline-block", background: "linear-gradient(135deg, #3b82f6, #8b5cf6)", borderRadius: "12px", padding: "8px 20px", fontSize: "12px", fontFamily: "monospace", letterSpacing: "3px", marginBottom: "16px", color: "white" }}>MENTAL MODEL #01</div>
+        <h1 style={{ fontSize: "clamp(28px, 5vw, 52px)", fontWeight: "bold", margin: "0 0 12px", background: "linear-gradient(135deg, #60a5fa, #a78bfa, #34d399)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", lineHeight: 1.2 }}>第一性原理</h1>
+        <p style={{ fontSize: "16px", color: "#94a3b8", margin: "0 0 6px", fontStyle: "italic" }}>First Principles Thinking</p>
+        <p style={{ fontSize: "14px", color: "#64748b", maxWidth: "520px", margin: "16px auto 0", lineHeight: 1.8 }}>拆解一切假设，从最基本的事实出发，重新推导答案</p>
+      </div>
+
+      <div style={{ display: "flex", justifyContent: "center", gap: "4px", padding: "20px 16px 0", flexWrap: "wrap" }}>
+        {tabs.map((tab, i) => (
+          <button key={i} onClick={() => setActiveTab(i)} style={{ padding: "10px 20px", borderRadius: "8px", border: "none", cursor: "pointer", fontSize: "14px", fontFamily: "inherit", background: activeTab === i ? "linear-gradient(135deg, #3b82f6, #8b5cf6)" : "rgba(255,255,255,0.05)", color: activeTab === i ? "white" : colors.textMuted, fontWeight: activeTab === i ? "bold" : "normal", boxShadow: activeTab === i ? "0 4px 20px rgba(59,130,246,0.3)" : "none" }}>{tab}</button>
+        ))}
+      </div>
+
+      <div style={{ maxWidth: "900px", margin: "0 auto", padding: "24px 16px 48px" }}>
+
+        {activeTab === 0 && (
+          <div>
+            <div style={{ background: "linear-gradient(135deg, rgba(59,130,246,0.1), rgba(139,92,246,0.1))", border: "1px solid rgba(59,130,246,0.3)", borderRadius: "16px", padding: "28px", marginBottom: "24px", textAlign: "center" }}>
+              <div style={{ fontSize: "40px", marginBottom: "12px" }}>🔬</div>
+              <p style={{ fontSize: "18px", lineHeight: 1.9, color: colors.text }}>
+                第一性原理是指：<strong style={{ color: "#60a5fa" }}>把任何问题拆解到最基本的事实层面</strong>，然后<strong style={{ color: "#a78bfa" }}>从这些基本事实出发重新推导答案</strong>，而不是依赖<strong style={{ color: "#f87171" }}>类比、经验或"大家都这样做"</strong>。
+              </p>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: "12px", alignItems: "center", marginBottom: "28px" }}>
+              <div style={{ background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.3)", borderRadius: "12px", padding: "20px", textAlign: "center" }}>
+                <div style={{ fontSize: "28px", marginBottom: "8px" }}>🐑</div>
+                <div style={{ fontSize: "13px", color: "#f87171", fontWeight: "bold", marginBottom: "8px" }}>类比思维（普通人）</div>
+                <div style={{ fontSize: "13px", color: colors.textMuted, lineHeight: 1.7 }}>"别人都这样做，我照着做就行了"</div>
+              </div>
+              <div style={{ fontSize: "28px", color: colors.textDim, textAlign: "center" }}>VS</div>
+              <div style={{ background: "rgba(59,130,246,0.1)", border: "1px solid rgba(59,130,246,0.3)", borderRadius: "12px", padding: "20px", textAlign: "center" }}>
+                <div style={{ fontSize: "28px", marginBottom: "8px" }}>🦁</div>
+                <div style={{ fontSize: "13px", color: "#60a5fa", fontWeight: "bold", marginBottom: "8px" }}>第一性原理（创新者）</div>
+                <div style={{ fontSize: "13px", color: colors.textMuted, lineHeight: 1.7 }}>"这个问题的本质是什么？从零推导出来"</div>
+              </div>
+            </div>
+            <h2 style={{ fontSize: "18px", color: colors.text, marginBottom: "16px", textAlign: "center" }}>📋 四步操作流程</h2>
+            <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+              {steps.map((step, i) => (
+                <div key={i} onClick={() => setExpandedStep(expandedStep === i ? null : i)} style={{ background: colors.card, border: `1px solid ${expandedStep === i ? step.color : colors.cardBorder}`, borderRadius: "12px", padding: "18px", cursor: "pointer" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+                    <div style={{ background: `${step.color}33`, border: `1px solid ${step.color}66`, borderRadius: "10px", width: "44px", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "20px", flexShrink: 0 }}>{step.icon}</div>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                        <span style={{ fontSize: "11px", color: step.color, fontFamily: "monospace", fontWeight: "bold" }}>STEP {step.num}</span>
+                        <span style={{ fontSize: "15px", fontWeight: "bold", color: colors.text }}>{step.title}</span>
+                      </div>
+                      <p style={{ margin: "4px 0 0", fontSize: "13px", color: colors.textMuted, lineHeight: 1.6 }}>{step.desc}</p>
+                    </div>
+                    <div style={{ color: colors.textDim, fontSize: "12px" }}>{expandedStep === i ? "▲" : "▼"}</div>
+                  </div>
+                  {expandedStep === i && (
+                    <div style={{ marginTop: "14px", background: `${step.color}0d`, borderRadius: "8px", padding: "12px" }}>
+                      <span style={{ fontSize: "11px", color: step.color, fontWeight: "bold" }}>💡 示例：</span>
+                      <p style={{ margin: "4px 0 0", fontSize: "13px", color: colors.text, lineHeight: 1.7 }}>{step.example}</p>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+            <p style={{ textAlign: "center", color: colors.textDim, fontSize: "12px", marginTop: "16px" }}>👆 点击每个步骤查看示例</p>
+          </div>
+        )}
+
+        {activeTab === 1 && (
+          <div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "8px", marginBottom: "24px" }}>
+              {cases.map((c, i) => (
+                <button key={i} onClick={() => setActiveCase(i)} style={{ padding: "12px 8px", borderRadius: "10px", border: `1px solid ${activeCase === i ? c.color : colors.cardBorder}`, background: activeCase === i ? `${c.color}20` : colors.card, cursor: "pointer", textAlign: "center" }}>
+                  <div style={{ fontSize: "22px", marginBottom: "4px" }}>{c.icon}</div>
+                  <div style={{ fontSize: "11px", color: activeCase === i ? c.color : colors.textMuted, fontWeight: "bold" }}>{c.company}</div>
+                </button>
+              ))}
+            </div>
+            {(() => {
+              const c = cases[activeCase];
+              return (
+                <div>
+                  <div style={{ background: `linear-gradient(135deg, ${c.color}20, ${c.color}10)`, border: `1px solid ${c.color}40`, borderRadius: "16px", padding: "24px", marginBottom: "16px", display: "flex", alignItems: "center", gap: "16px" }}>
+                    <div style={{ fontSize: "48px" }}>{c.icon}</div>
+                    <div>
+                      <h2 style={{ margin: "0 0 4px", fontSize: "22px", color: c.color }}>{c.company}</h2>
+                      <p style={{ margin: 0, fontSize: "13px", color: colors.textMuted }}>主导者：{c.person}</p>
+                    </div>
+                    <div style={{ marginLeft: "auto", textAlign: "center" }}>
+                      <div style={{ fontSize: "32px", fontWeight: "bold", color: c.color }}>{c.savings}</div>
+                      <div style={{ fontSize: "11px", color: colors.textMuted }}>{c.savingsLabel}</div>
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                    {[
+                      { label: "❌ 面临的问题", content: c.problem, bg: "rgba(239,68,68,0.08)", border: "rgba(239,68,68,0.3)", labelColor: "#f87171" },
+                      { label: "🐑 旧有思维", content: c.oldThink, bg: "rgba(100,116,139,0.08)", border: "rgba(100,116,139,0.3)", labelColor: "#94a3b8" },
+                      { label: "🔬 第一性原理追问", content: c.firstPrinciple, bg: `${c.color}10`, border: `${c.color}40`, labelColor: c.color },
+                      { label: "💡 发现的真相", content: c.discovery, bg: "rgba(245,158,11,0.08)", border: "rgba(245,158,11,0.3)", labelColor: "#f59e0b" },
+                      { label: "🚀 最终结果", content: c.result, bg: "rgba(16,185,129,0.08)", border: "rgba(16,185,129,0.3)", labelColor: "#10b981" },
+                    ].map((row, i) => (
+                      <div key={i} style={{ background: row.bg, border: `1px solid ${row.border}`, borderRadius: "10px", padding: "14px 16px" }}>
+                        <div style={{ fontSize: "11px", color: row.labelColor, fontWeight: "bold", marginBottom: "6px" }}>{row.label}</div>
+                        <div style={{ fontSize: "14px", color: colors.text, lineHeight: 1.7 }}>{row.content}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        )}
+
+        {activeTab === 2 && (
+          <div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "24px" }}>
+              {tips.map((tip, i) => (
+                <div key={i} style={{ background: colors.card, border: `1px solid ${tip.color}33`, borderRadius: "14px", padding: "20px" }}>
+                  <div style={{ fontSize: "24px", marginBottom: "8px" }}>{tip.icon}</div>
+                  <h3 style={{ margin: "0 0 12px", fontSize: "15px", color: tip.color }}>{tip.title}</h3>
+                  <ul style={{ margin: 0, paddingLeft: 0, listStyle: "none" }}>
+                    {tip.items.map((item, j) => (
+                      <li key={j} style={{ display: "flex", alignItems: "flex-start", gap: "8px", fontSize: "13px", color: colors.textMuted, marginBottom: "7px", lineHeight: 1.6 }}>
+                        <span style={{ color: tip.color, flexShrink: 0 }}>▸</span>{item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <div style={{ background: "linear-gradient(135deg, rgba(245,158,11,0.1), rgba(251,191,36,0.05))", border: "1px solid rgba(245,158,11,0.3)", borderRadius: "14px", padding: "24px" }}>
+              <h3 style={{ margin: "0 0 16px", fontSize: "16px", color: "#f59e0b", textAlign: "center" }}>🔑 黄金追问清单</h3>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+                {["这个问题的本质是什么？","我的哪些假设是未经验证的？","如果从零开始，我会怎么做？","最基本、不可再分的事实是什么？","这个行业惯例是事实还是习惯？","如果打破这个假设，会怎样？"].map((q, i) => (
+                  <div key={i} style={{ display: "flex", gap: "8px", background: "rgba(245,158,11,0.07)", borderRadius: "8px", padding: "10px 12px" }}>
+                    <span style={{ color: "#f59e0b", fontWeight: "bold", flexShrink: 0 }}>Q{i+1}.</span>
+                    <span style={{ fontSize: "13px", color: colors.text, lineHeight: 1.6 }}>{q}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div style={{ background: "rgba(59,130,246,0.08)", border: "1px solid rgba(59,130,246,0.25)", borderRadius: "14px", padding: "20px", marginTop: "14px" }}>
+              <h3 style={{ margin: "0 0 12px", fontSize: "15px", color: "#60a5fa" }}>🏋️ 今日练习</h3>
+              <p style={{ margin: "0 0 10px", fontSize: "13px", color: colors.textMuted, lineHeight: 1.7 }}>选择你生活中一个觉得"只能这样"的现状，用以下步骤挑战它：</p>
+              {["写出这个现状：我现在…","列出 3 个你认为'理所当然'的假设","对每个假设问：这是事实，还是惯例？","假设这些假设都不成立，你会怎么做？"].map((s, i) => (
+                <div key={i} style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
+                  <div style={{ width: "22px", height: "22px", borderRadius: "50%", background: "linear-gradient(135deg, #3b82f6, #8b5cf6)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "11px", color: "white", fontWeight: "bold", flexShrink: 0 }}>{i+1}</div>
+                  <span style={{ fontSize: "13px", color: colors.text }}>{s}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {activeTab === 3 && (
+          <div>
+            <div style={{ background: colors.card, borderRadius: "16px", border: `1px solid ${colors.cardBorder}`, overflow: "hidden", marginBottom: "20px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr 1fr", background: "rgba(255,255,255,0.03)", borderBottom: `1px solid ${colors.cardBorder}` }}>
+                {["维度","🐑 类比思维","🦁 第一性原理"].map((h, i) => (
+                  <div key={i} style={{ padding: "14px 16px", fontSize: "13px", fontWeight: "bold", color: i===1?"#f87171":i===2?"#60a5fa":colors.textMuted, borderRight: i<2?`1px solid ${colors.cardBorder}`:"none", textAlign: i===0?"left":"center" }}>{h}</div>
+                ))}
+              </div>
+              {comparisons.map((row, i) => (
+                <div key={i} style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr 1fr", borderBottom: i<comparisons.length-1?`1px solid ${colors.cardBorder}`:"none", background: i%2===0?"transparent":"rgba(255,255,255,0.01)" }}>
+                  <div style={{ padding: "13px 16px", fontSize: "13px", color: colors.textMuted, borderRight: `1px solid ${colors.cardBorder}` }}>{row.aspect}</div>
+                  <div style={{ padding: "13px 16px", fontSize: "13px", color: "#fca5a5", borderRight: `1px solid ${colors.cardBorder}`, textAlign: "center" }}>{row.analogy}</div>
+                  <div style={{ padding: "13px 16px", fontSize: "13px", color: "#93c5fd", textAlign: "center" }}>{row.first}</div>
+                </div>
+              ))}
+            </div>
+            <div style={{ background: colors.card, border: `1px solid ${colors.cardBorder}`, borderRadius: "16px", padding: "24px", marginBottom: "16px" }}>
+              <h3 style={{ margin: "0 0 20px", fontSize: "15px", color: colors.text, textAlign: "center" }}>💡 思维深度对比：以"电动车电池太贵"为例</h3>
+              {[
+                { label: "表层认知", depth: "电池太贵，电动车贵是正常的", width: "30%", color: "#64748b", icon: "😐" },
+                { label: "类比思维", depth: "特斯拉之前很多人做过，都失败了", width: "45%", color: "#94a3b8", icon: "🤔" },
+                { label: "行业调研", depth: "电池组每度电约 $600，是最大成本来源", width: "60%", color: "#f59e0b", icon: "📊" },
+                { label: "第一性原理", depth: "原材料市场价才 $80/度，差了 7.5 倍！", width: "85%", color: "#3b82f6", icon: "🔬" },
+                { label: "突破性洞见", depth: "→ 自建超级工厂 + 重新设计电池供应链", width: "100%", color: "#10b981", icon: "🚀" },
+              ].map((row, i) => (
+                <div key={i} style={{ marginBottom: "12px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "5px" }}>
+                    <span style={{ fontSize: "14px" }}>{row.icon}</span>
+                    <span style={{ fontSize: "11px", color: row.color, fontWeight: "bold" }}>{row.label}</span>
+                  </div>
+                  <div style={{ position: "relative", height: "36px", background: "rgba(255,255,255,0.04)", borderRadius: "6px", overflow: "hidden" }}>
+                    <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: row.width, background: `linear-gradient(90deg, ${row.color}33, ${row.color}55)`, borderRight: `2px solid ${row.color}`, borderRadius: "6px" }} />
+                    <div style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", fontSize: "11px", color: colors.text, zIndex: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", right: "8px" }}>{row.depth}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div style={{ background: "linear-gradient(135deg, rgba(59,130,246,0.12), rgba(139,92,246,0.12))", border: "1px solid rgba(99,102,241,0.3)", borderRadius: "14px", padding: "20px", textAlign: "center" }}>
+              <div style={{ fontSize: "32px", marginBottom: "10px" }}>🎯</div>
+              <p style={{ margin: 0, fontSize: "15px", color: colors.text, lineHeight: 1.9 }}>
+                第一性原理不是让你否定所有经验，<br/>
+                而是让你<strong style={{ color: "#60a5fa" }}>区分哪些是真正的"物理定律"</strong>，哪些只是<strong style={{ color: "#f87171" }}>可以打破的"社会惯例"</strong>。<br/>
+                <span style={{ fontSize: "13px", color: colors.textMuted }}>打破惯例，从真理重建——这就是创新的本质。</span>
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.render(<App />, document.getElementById('root'));
+</script>
+</body>
+</html>
